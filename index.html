@@ -67,7 +67,7 @@
 
             <!-- Worker Dashboard View -->
             <section id="view-worker" class="view hidden">
-                <div class="dashboard-header worker-header">
+                <div class="dashboard-header worker-header" style="margin-bottom: 24px;">
                     <div>
                         <h2 data-i18n="worker_dashboard">Worker Dashboard</h2>
                         <p class="subtitle" data-i18n="worker_subtitle">Available jobs near you will appear here.</p>
@@ -81,12 +81,84 @@
                     </div>
                 </div>
 
+                <div class="worker-tabs" style="display:flex; gap: 8px; margin-bottom: 24px;">
+                    <button id="tab-find-jobs" class="btn-primary" onclick="app.switchWorkerTab('find')" data-i18n="find_jobs">Find Jobs</button>
+                    <button id="tab-my-jobs" class="btn-outline" onclick="app.switchWorkerTab('my')" data-i18n="my_jobs">My Jobs</button>
+                    <button id="tab-profile" class="btn-outline" onclick="app.switchWorkerTab('profile')" data-i18n="profile_stats">Profile Stats</button>
+                </div>
+
                 <div class="jobs-container" id="worker-jobs-list">
                     <div class="empty-state" id="worker-empty-state">
                         <div class="radar-spinner"></div>
                         <p data-i18n="waiting_for_jobs">Searching for nearby jobs...</p>
                     </div>
                     <!-- Worker jobs inserted here -->
+                </div>
+
+                <div id="worker-profile-view" class="hidden" style="display:flex; flex-direction:column; gap:20px;">
+                    <!-- ID Card -->
+                    <div class="glass-card id-card" style="padding: 24px; border-radius: 12px; background: linear-gradient(135deg, rgba(20,20,30,0.8), rgba(30,30,50,0.9)); border: 1px solid rgba(255,255,255,0.05);">
+                        <div class="id-header" style="display:flex; align-items:center; gap: 16px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px;">
+                            <div class="id-avatar" style="width:50px; height:50px; border-radius:50%; border: 2px solid var(--accent-primary); display:flex; align-items:center; justify-content:center;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            </div>
+                            <div class="id-info">
+                                <h3 id="id-worker-name" style="margin:0; font-size:20px; color:#fff;">John Doe</h3>
+                                <p id="id-worker-skill" style="margin:4px 0 0 0; font-size:12px; color:var(--accent-primary); letter-spacing: 1px; text-transform:uppercase;">Worker</p>
+                            </div>
+                        </div>
+                        <div class="id-footer" style="display:flex; justify-content:space-between; align-items:center;">
+                            <span id="id-worker-number" style="font-family:monospace; color:#888;">ID: #00000</span>
+                            <span id="id-worker-tier" class="badge" style="background: rgba(255, 215, 0, 0.1); color: #ffd700; border: 1px solid rgba(255, 215, 0, 0.3); padding: 4px 12px; border-radius: 12px; font-size: 12px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12" style="margin-right:4px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> Bronze Level</span>
+                        </div>
+                    </div>
+
+                    <!-- Level Progress -->
+                    <div class="glass-card level-card" style="padding: 24px; border-radius: 12px; background: rgba(26,29,36,0.6); border: 1px solid rgba(255,255,255,0.05);">
+                        <div class="level-header" style="display:flex; justify-content:space-between; margin-bottom: 12px; font-weight:600;">
+                            <span data-i18n="level_progress">Level Progress</span>
+                            <span id="level-fraction" style="color:var(--accent-primary);">0/5 Jobs</span>
+                        </div>
+                        <div class="progress-bar-bg" style="width:100%; height:8px; background:rgba(255,255,255,0.1); border-radius:4px; overflow:hidden;">
+                            <div id="level-progress-fill" class="progress-bar-fill" style="width:0%; height:100%; background:var(--accent-primary); transition: width 0.5s ease;"></div>
+                        </div>
+                        <p id="level-subtitle" class="level-subtitle" style="margin:12px 0 0 0; font-size:12px; color:#aaa;">Complete 5 more jobs to reach Silver!</p>
+                    </div>
+
+                    <!-- Stats Row -->
+                    <div class="stats-row" style="display:flex; gap:20px;">
+                        <div class="glass-card stat-card" style="flex:1; padding: 20px; border-radius: 12px; position:relative; overflow:hidden;">
+                            <div class="stat-icon" style="background:rgba(59,130,246,0.1); color:var(--accent-primary); width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; margin-bottom:12px;">$</div>
+                            <h2 id="stat-earnings" style="margin:0 0 4px 0; font-size:24px;">₹0</h2>
+                            <p data-i18n="stat_total_earnings" style="margin:0; font-size:12px; color:#aaa;">Total Earnings</p>
+                            <div style="position:absolute; right:16px; top:50%; transform:translateY(-50%); width:60px; height:60px;">
+                                <svg class="earnings-ring" width="60" height="60" viewBox="0 0 100 100">
+                                    <circle class="ring-bg" cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8"></circle>
+                                    <circle id="earnings-circle" class="ring-fill" cx="50" cy="50" r="45" fill="none" stroke="var(--accent-primary)" stroke-width="8" stroke-dasharray="0, 300" stroke-linecap="round" transform="rotate(-90 50 50)"></circle>
+                                </svg>
+                                <span style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:12px; font-weight:bold;"><span id="earnings-percent">0%</span></span>
+                                <span style="position:absolute; bottom:-15px; left:50%; transform:translateX(-50%); font-size:9px; color:#888; white-space:nowrap;">Goal: ₹2000</span>
+                            </div>
+                        </div>
+                        <div class="glass-card stat-card" style="flex:1; padding: 20px; border-radius: 12px;">
+                            <div class="stat-icon" style="background:rgba(255,215,0,0.1); color:#ffd700; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; margin-bottom:12px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></div>
+                            <h2 style="margin:0 0 4px 0; font-size:24px;">4.8<span style="font-size:14px; color:#888;"> / 5</span></h2>
+                            <p data-i18n="stat_rating" style="margin:0; font-size:12px; color:#aaa;">Rating</p>
+                        </div>
+                    </div>
+
+                    <!-- Preferences -->
+                    <div class="glass-card preferences-card" style="padding: 24px; border-radius: 12px;">
+                        <h3 data-i18n="job_preferences" style="margin:0 0 16px 0; font-size:16px;">Job Preferences</h3>
+                        <div class="pref-item">
+                            <div class="pref-header" style="display:flex; justify-content:space-between; font-size:14px; margin-bottom:12px;">
+                                <span data-i18n="search_radius" style="font-weight:600;">Search Radius</span>
+                                <span>5 km</span>
+                            </div>
+                            <input type="range" min="1" max="20" value="5" class="radius-slider" style="width:100%; margin-bottom:12px;">
+                            <p class="pref-desc" data-i18n="radius_desc" style="margin:0; font-size:12px; color:#aaa;">You will receive jobs within this radius.</p>
+                        </div>
+                    </div>
                 </div>
             </section>
         </main>
@@ -173,6 +245,41 @@
             <div class="modal-footer">
                 <button class="btn-outline" onclick="app.hideModals()" data-i18n="cancel">Cancel</button>
                 <button class="btn-primary" onclick="app.submitJob()" data-i18n="post_job_action">Post Job Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Worker Profile Modal -->
+    <div id="modal-worker-profile" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-i18n="setup_worker_profile">Setup Profile</h3>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="worker-name" placeholder="Name">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="worker-phone" placeholder="Phone">
+                </div>
+                <div class="form-group">
+                    <label>Primary Skill</label>
+                    <select id="worker-skill">
+                        <option value="cook">Cook / Chef</option>
+                        <option value="plumber">Plumber</option>
+                        <option value="electrician">Electrician</option>
+                        <option value="carpenter">Carpenter</option>
+                        <option value="maid">Maid / House Help</option>
+                        <option value="driver">Driver / Cab Driver</option>
+                        <option value="delivery">Delivery Person</option>
+                        <option value="acTech">AC Technician</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="app.saveWorkerProfile()">Save Profile</button>
             </div>
         </div>
     </div>
